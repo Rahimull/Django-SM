@@ -1,0 +1,31 @@
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            <ul>
+                <li class="menu-title">Main</li>
+                {% url 'staffHome' as staffHome %}
+                <li  class="{% if request.path == staffHome %} active {% endif %}">
+                    <a href="{% url 'staffHome' %}"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+                </li>
+                
+                {% url 'attendanceTack' as attendanceTack %}
+                <li  class="{% if request.path == attendanceTack %} active {% endif %}">
+                    <a href="{% url 'attendanceTack' %}"><i class="fa fa-users"></i> <span>Tack Attendance</span></a>
+                </li>
+                {% url 'staffUpdateAttendance' as staffUpdateAttendance %}
+                <li  class="{% if request.path == staffUpdateAttendance %} active {% endif %}">
+                    <a href="{% url 'staffUpdateAttendance' %}"><i class="fa fa-users"></i> <span>View Update Attendance</span></a>
+                </li>
+
+                {% url 'staffLeave' as staffLeave %}
+                <li  class="{% if request.path == staffLeave %} active {% endif %}">
+                    <a href="{% url 'staffLeave' %}"><i class="fa fa-users"></i> <span>Staff Leave</span></a>
+                </li>
+                {% url 'staffFeedback' as staffFeedback %}
+                <li  class="{% if request.path == staffFeedback %} active {% endif %}">
+                    <a href="{% url 'staffFeedback' %}"><i class="fa fa-users"></i> <span>Staff Feedback</span></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

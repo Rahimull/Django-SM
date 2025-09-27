@@ -1,0 +1,210 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    
+    <title>
+        {% block title %}
+        Student | Panel
+        {% endblock %}
+    </title>
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/style.css' %}">
+    {% block customCss %} {% endblock %}
+</head>
+
+<body>
+    <div class="main-wrapper">
+        {% include 'studentTemplates/header.html' with user=user  id=id %}
+        {% include 'studentTemplates/sidebar.html' %}
+        <div class="page-wrapper">
+            <div class="content">
+                {% block content %}
+                <div class="row">
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+							<span class="dash-widget-bg1"><i class="fa fa-stethoscope" aria-hidden="true"></i></span>
+							<div class="dash-widget-info text-right">
+								<h3>{{ totalAtten }}</h3>
+								<span class="widget-title1">Total Attendance <i class="fa fa-check alert-danger" aria-hidden="true"></i></span>
+							</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg2"><i class="fa fa-user-o"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{ present }}</h3>
+                                <span class="widget-title2">present <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg3"><i class="fa fa-user-md" aria-hidden="true"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{absent}}</h3>
+                                <span class="widget-title3">Absent <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg4"><i class="fa fa-heartbeat" aria-hidden="true"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{ subject }}</h3> 
+                                <span class="widget-title4">Subject <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+				<div class="row">
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Attendance</h4>
+									<span class="float-right"><i class="fa fa-caret-up" aria-hidden="true"></i> {{presentPercentage}}% Present Percentage</span><br>
+									<span class="float-right"><i class="fa fa-caret-up" aria-hidden="true"></i> {{absentPercentage}}% Absent Percentage</span>
+								</div>	
+								<canvas id="attPiechart"></canvas>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Patients In</h4>
+									<div class="float-right">
+										<ul class="chat-user-total">
+											<li><i class="fa fa-circle current-users" aria-hidden="true"></i>Absent</li>
+											<li><i class="fa fa-circle old-users" aria-hidden="true"></i> Present</li>
+										</ul>
+									</div>
+								</div>	
+								<canvas id="attBarChart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+				
+				
+				
+                {% endblock %}
+            </div>
+            {% include 'studentTemplates/notification.html' %}
+        </div>
+    </div>
+    <div class="sidebar-overlay" data-reff=""></div>
+
+		<script src="{% static 'assets/js/jquery-3.2.1.min.js' %}"></script>
+		<script src="{% static 'assets/js/popper.min.js' %}"></script>
+		<script src="{% static 'assets/js/bootstrap.min.js' %}"></script>
+		<script src="{% static 'assets/js/jquery.slimscroll.js' %}"></script>
+		<script src="{% static 'assets/js/Chart.bundle.js' %}"></script>
+		<script src="{% static 'assets/js/chart.js' %}"></script>
+		<script src="{% static 'assets/js/app.js' %}"></script>
+	
+	{% block customJs %}
+	<script>
+		$(document).ready(function(){
+
+			// Pie Chart for Student Attendace
+			var present = {{ present }};
+			var absent = {{ absent }};
+			var totalAtten = {{ totalAtten }};
+			const ctx = document.getElementById('attPiechart').getContext('2d');
+			const myPieChart = new Chart(ctx, {
+				type: 'pie',
+				data: {
+					labels: ['Present', 'Absent', 'Total'],
+					datasets: [{
+						label: 'My First Dataset',
+						data: [present, absent, totalAtten],
+						backgroundColor: [
+							'#55ce63',
+							'#FF7F7F',
+							'#FFD700'
+						],
+						borderColor: [
+							'rgba(255, 99, 132, 1)',
+							'rgba(54, 162, 235, 1)',
+							'rgba(255, 206, 86, 1)'
+						],
+						borderWidth: 1
+					}]
+				},
+				options: {
+					responsive: true,
+					plugins: {
+						legend: {
+							position: 'top',
+						},
+						title: {
+							display: true,
+							text: 'Pie Chart Example'
+						}
+					}
+				}
+			});
+
+		// Bar Chart for student Attendance with every subject
+			const barC = document.getElementById('attBarChart').getContext('2d');
+			var subjectName = {{subjectName|safe }};
+			var presenData = {{presenData}};
+			var absentData = {{absentData}};
+			console.log(presenData)
+			console.log(absentData)
+			const myBarChart = new Chart(barC, {
+				type: 'bar',
+				data: {
+					labels: subjectName,
+					datasets: [{
+						label: 'Present In Class',
+						data: presenData,
+						backgroundColor: '#55ce63',
+						borderColor: 'rgba(75, 192, 192, 1)',
+						borderWidth: 1
+					}, {
+						label: 'Absent In Class',
+						data: absentData,
+						backgroundColor: '#FF7F7F',
+						borderColor: 'rgba(153, 102, 255, 1)',
+						borderWidth: 1
+					}]
+				},
+				options: {
+					responsive: true,
+					scales: {
+						y: {
+							beginAtZero: true
+						}
+					},
+					plugins: {
+						legend: {
+							position: 'top',
+						},
+						title: {
+							display: true,
+							text: 'Bar Chart Example'
+						}
+					}
+				}
+			});
+	
+		});
+	</script>
+	{% endblock %}
+	
+	</body>
+	
+	</html>

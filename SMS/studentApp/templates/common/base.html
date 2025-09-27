@@ -1,0 +1,402 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    
+    <title>
+        {% block title %}
+        ARCS IT Employee
+        {% endblock %}
+    </title>
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/style.css' %}">
+    {% block customCss %} {% endblock %}
+</head>
+
+<body>
+    <div class="main-wrapper">
+        {% include 'common/header.html' with user=user  id=id %}
+        {% include 'common/sidebar.html' %}
+        <div class="page-wrapper">
+            <div class="content">
+                {% block content %}
+                <div class="row">
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+							<span class="dash-widget-bg1"><i class="fa fa-stethoscope" aria-hidden="true"></i></span>
+							<div class="dash-widget-info text-right">
+								<h3>{{ studentCount}}</h3>
+								<span class="widget-title1">Total Students<i class="fa fa-check" aria-hidden="true"></i></span>
+							</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg2"><i class="fa fa-user-o"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{staffCount}}</h3>
+                                <span class="widget-title2">Total Staffs <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg3"><i class="fa fa-user-md" aria-hidden="true"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{courseCount}}</h3>
+                                <span class="widget-title3">Total Courses <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
+                        <div class="dash-widget">
+                            <span class="dash-widget-bg4"><i class="fa fa-heartbeat" aria-hidden="true"></i></span>
+                            <div class="dash-widget-info text-right">
+                                <h3>{{subjectCount}}</h3>
+                                <span class="widget-title4">Total Subjects <i class="fa fa-check" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+				<div class="row">
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Students & Staffs Chart</h4>
+									<span class="float-right"><i class="fa fa-caret-up" aria-hidden="true"></i>  Percentage Of Students : {{studentPercentage}}%</span><br>
+									<span class="float-right"><i class="fa fa-caret-up" aria-hidden="true"></i>  Percentage Of Staffs: {{staffPercentage}}%</span>
+								</div>	
+								<canvas id="ssPiechart"></canvas>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Subjects In Course</h4>
+									<div class="float-right">
+										<ul class="chat-user-total">
+											<li><i class="fa fa-circle current-users" aria-hidden="true"></i>Absent</li>
+											<li><i class="fa fa-circle old-users" aria-hidden="true"></i> Present</li>
+										</ul>
+									</div>
+								</div>	
+								<canvas id="donutChart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Students In every Course</h4>
+								</div>	
+								<canvas id="stPiechart"></canvas>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-6 col-lg-6 col-xl-6">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Students In every Subject</h4>
+								</div>	
+								<canvas id="sisPiechart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Staff Attendace Vs Leaves</h4>
+								</div>	
+								<canvas id="alChart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12">
+						<div class="card">
+							<div class="card-body">
+								<div class="chart-title">
+									<h4>Student Attendace Vs Leaves</h4>
+								</div>	
+								<canvas id="savlChart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+                {% endblock %}
+            </div>
+            {% include 'common/notification.html' %}
+        </div>
+    </div>
+    <div class="sidebar-overlay" data-reff=""></div>
+
+
+
+<script src="{% static 'assets/js/jquery-3.2.1.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/jquery.slimscroll.js' %}"></script>
+<script src="{% static 'assets/js/Chart.bundle.js' %}"></script>
+<script src="{% static 'assets/js/chart.js' %}"></script>
+<script src="{% static 'assets/js/app.js' %}"></script>
+
+{% block customJs %}
+<script>
+	$(document).ready(function(){
+
+		// Pie Chart for Student Attendace
+		var studentCount = {{ studentCount }};
+		var staffCount = {{ staffCount }};
+		const ctx = document.getElementById('ssPiechart').getContext('2d');
+		const myPieChart = new Chart(ctx, {
+			type: 'pie',
+			data: {
+				labels: ['Students', 'Staffs'],
+				datasets: [{
+					label: 'My First Dataset',
+					data: [studentCount, staffCount],
+					backgroundColor: [
+						'#55ce63',
+						'#FF7F7F',
+					],
+					borderColor: [
+						'rgba(255, 99, 132, 1)',
+						'rgba(54, 162, 235, 1)',
+					],
+					borderWidth: 1
+				}]
+			},
+			options: {
+				responsive: true,
+				plugins: {
+					legend: {
+						position: 'top',
+					},
+					title: {
+						display: true,
+						text: 'Pie Chart Example'
+					}
+				}
+			}
+		});
+
+	// Bar Chart for student Attendance with every subject
+		const duont = document.getElementById('donutChart').getContext('2d');
+		var courseListName = {{courseListName|safe}}
+		var subjectListCount = {{subjectListCount}}
+        const donutChart = new Chart(duont, {
+            type: 'doughnut',
+            data: {
+                labels: courseListName,
+                datasets: [{
+                    label: 'My First Dataset',
+                    data: subjectListCount,
+                    backgroundColor: ['rgba(255, 99, 132, 0.23)', 'rgba(54, 162, 235, 2)', 'rgba(255, 206, 86, 0.2)'],
+                    borderColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+		// Student Count in Every Courses
+		const scic = document.getElementById('stPiechart').getContext('2d');
+		var studentInEveryCourse = {{studentInEveryCourse}};
+		const myPieChart2 = new Chart(scic, {
+			type: 'pie',
+			data: {
+				labels: courseListName,
+				datasets: [{
+					label: 'My First Dataset',
+					data: studentInEveryCourse,
+					backgroundColor: [
+						'#5cce63',
+						'#F17F71',
+						'#637a7F',
+						'#257F7F',
+						'#F84F7F',
+					],
+					borderColor: [
+						'rgba(255, 99, 132, 1)',
+						'rgba(54, 162, 235, 1)',
+					],
+					borderWidth: 1
+				}]
+			},
+			options: {
+				responsive: true,
+				plugins: {
+					legend: {
+						position: 'top',
+					},
+					title: {
+						display: true,
+						text: 'Pie Chart Example'
+					}
+				}
+			}
+		});
+
+		// Student Count in Every Subject
+		const scis = document.getElementById('sisPiechart').getContext('2d');
+		var studentInEverySubject = {{studentInEverySubject}};
+		console.log(studentInEverySubject)
+		var subjectListName = {{subjectListName|safe}};
+		const myPieChart3 = new Chart(scis, {
+			type: 'pie',
+			data: {
+				labels: subjectListName,
+				datasets: [{
+					label: 'My First Dataset',
+					data: studentInEverySubject,
+					backgroundColor: [
+						'#55ce63',
+						'#FF7F7F',
+						'#F98F7F',
+						'#F32F7F',
+						'#F12F7F',
+						'#F27F7F',
+						'#FF767F',
+						'#FF5F7F',
+					],
+					borderColor: [
+						'rgba(255, 99, 132, 1)',
+						'rgba(54, 162, 235, 1)',
+					],
+					borderWidth: 1
+				}]
+			},
+			options: {
+				responsive: true,
+				plugins: {
+					legend: {
+						position: 'top',
+					},
+					title: {
+						display: true,
+						text: 'Pie Chart Example'
+					}
+				}
+			}
+		});
+
+		// Bar Chart for Staff Attendance And Leave
+		var attendancePresentListStaff = {{attendancePresentListStaff}};
+		var attendanceAbsentListStaff = {{attendanceAbsentListStaff}};
+		var staffListName = {{staffListName|safe}};
+		const sal = document.getElementById('alChart').getContext('2d');
+        const barChart = new Chart(sal, {
+            type: 'bar',
+            data: {
+                labels: staffListName,
+                datasets: [
+                    {
+                        label: 'Attendance',
+                        data: attendancePresentListStaff,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Leave',
+                        data: attendanceAbsentListStaff,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+
+		// Bar Chart for Student Attendance And Leave
+		var attendancePresentListStudent = {{attendancePresentListStudent}};
+		var attendanceAbsentListStudent = {{attendanceAbsentListStudent}};
+		var studentListName = {{studentListName|safe}};
+		const savl = document.getElementById('savlChart').getContext('2d');
+        const barChart2 = new Chart(savl, {
+            type: 'bar',
+            data: {
+                labels: studentListName,
+                datasets: [
+                    {
+                        label: 'Attendance',
+                        data: attendancePresentListStudent,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Leave',
+                        data: attendanceAbsentListStudent,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+
+	});
+</script>
+{% endblock %}
+
+</body>
+
+</html>

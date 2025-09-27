@@ -1,0 +1,126 @@
+{% extends 'staffTemplates/base.html' %}
+{% block title %}
+Tack | Attendance
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Tack Attendance Page</h4>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group" >
+                        <label>Course</label>
+                        <select name="subjectId" id="subjectId" class="form-control">
+                            {% for sub in subjectObj %}
+                            <option value="{{ sub.id }}"> {{ sub.subjectName }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+               
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Session Year</label>
+                        <select name="sessionId" id="sessionId" class="form-control">
+                            {% for ses in sessionObj %}
+                            <option value="{{ ses.id }}" > {{ ses.sessionYearStart}} {{ ses.sessionYearEnd }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-left">
+                        <button id="studentFetch" type="submit" class="btn btn-primary">Fetch Student</button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="cord-footer">
+        </div>
+        <div id="studentData">
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block customJs %}
+<script>
+    $(document).ready(function(){
+        $('#studentFetch').click(function(){
+            var subjectId = $('#subjectId').val();
+            var sessionId = $('#sessionId').val();
+            $.ajax({
+                url: '{% url "studentGet" %}',
+                type:'POST',
+                data: {subjectId:subjectId, sessionId:sessionId},
+            })
+            .done(function(response){
+                    var jsonData = JSON.parse(response)
+                    console.log(jsonData)
+                    var divData ='<div class="form-group"><div class="card-box">'
+                    divData +='<div class="row"><div class="col-lg-4 col-md-4 col-sm-6">';
+                    divData +='<label class="form-check-lable pl-2">Attendance Date</label>'
+                    divData +='<input id="attedanceDate" class="form-control" type="date">'
+                    divData +='</div></div><br>';
+                    divData +='<div class="row">';
+                        
+                    for(key in jsonData){
+                        divData +='<div class="col-lg-2 col-md-3 col-sm-4"><div class="form-check">'
+                        divData +='<input id="studentId" type="checkbox" checked name="studentData[]" value="'+jsonData[key]["id"]+'">'
+                        divData +='<label class="form-check-lable pl-2">'+jsonData[key]["name"]+'</label>'
+                        divData +='</div> </div>'
+                    }
+                    
+                    divData +='</div>'
+                    divData +='<br><div class="row"><div class="form-check">'
+                    divData +='<button id="saveAttendance" class="btn btn-success">save Attendance Data</button>'
+                    divData +='</div></div></div></div>'
+
+                    $('#studentData').html(divData)
+                
+                })
+            .fail(function(response){
+                    alert("Error to Fetching Data !!!!!!!")
+                })
+
+            $(document).on('click', '#saveAttendance', function(){
+                $(this).attr('disabled','disabled')
+                $(this).text('Saving Attendance Data...')
+                var data = $('input[name="studentData[]"]').map(function(){
+                    if ($(this).is(":checked")){return {'id':$(this).val(), 'status':1};}
+                    else{return {'id':$(this).val(), 'status':0};}
+                }).get()
+                var subjectId=$('#subjectId').val()
+                var sessionId=$('#sessionId').val()
+                var attendanceDate=$('#attedanceDate').val()
+                studentData = JSON.stringify(data)
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url "saveAttendanceData" %}',
+                    data: {studentId:studentData,subjectId:subjectId,attendanceDate:attendanceDate,sessionId:sessionId},
+
+                })
+                .done(function(response){
+                    if(response == 'OK'){alert('Attendance Save')}
+                    else{alert('Error in Saving Data')}
+                    location.reload()
+                })
+                .fail(function(response){
+                    alert('Error to Fetching Student')
+                })
+            })
+        })       
+    })
+</script>
+{% endblock %}
+
+

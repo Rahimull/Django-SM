@@ -1,0 +1,129 @@
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            <ul>
+                <li class="menu-title">Main</li>
+                {% url 'adminHome' as adminHome %}
+                <li  class="{% if request.path == adminHome %} active {% endif %}">
+                    <a href="{% url 'adminHome' %}"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+                </li>
+
+                {% url 'sessionYear' as sessionYear %}
+                {% url 'sessionYearEdit' pk=pk as sessionYearEdit %}
+                <li  class="{% if request.path == sessionYear or request.path == sessionYearEdit %} active {% endif %}">
+                    <a href="{{sessionYear}}"><i class="fa fa-calendar"></i> <span>Session</span></a>
+                </li>
+                
+                {% url 'replyFeedbackStaff' as replyFeedbackStaff %}
+                <li  class="{% if request.path == replyFeedbackStaff %} active {% endif %}">
+                    <a href="{{replyFeedbackStaff}}"><i class="fa fa-user"></i> <span>Replay Staff Feedback</span></a>
+                </li>
+                {% url 'staffLeaveView' as staffLeaveView %}
+                <li  class="{% if request.path == staffLeaveView %} active {% endif %}">
+                    <a href="{{staffLeaveView}}"><i class="fa fa-user"></i> <span>Leave Staff View</span></a>
+                </li>
+                {% url 'replyFeedbackStudent' as replyFeedbackStudent %}
+                <li  class="{% if request.path == replyFeedbackStudent %} active {% endif %}">
+                    <a href="{{replyFeedbackStudent}}"><i class="fa fa-user"></i> <span>Replay Student Feedback</span></a>
+                </li>
+                {% url 'studentLeaveView' as studentLeaveView %}
+                <li  class="{% if request.path == studentLeaveView %} active {% endif %}">
+                    <a href="{{studentLeaveView}}"><i class="fa fa-user"></i> <span>Leave Student View</span></a>
+                </li>
+                {% url 'staffAdd' as staffAdd %}
+                {% url 'staffEdit' pk=pk as staffEdit %}
+                <li  class="{% if request.path == staffAdd or request.path == staffEdit %} active {% endif %}">
+                    <a href="{{staffAdd}}"><i class="fa fa-user"></i> <span>Staffer</span></a>
+                </li>
+                
+                {% url 'subjectAdd' as subjectAdd %}
+                {% url 'subjectEdit' pk=pk as subjectEdit %}
+                <li class="{% if request.path == subjectAdd or request.path == subjectEdit %} active {% endif %}">
+                    <a href="{% url 'subjectAdd' %}"><i class="fa fa-book"></i> <span>Subject</span></a>
+                </li>
+                {% url 'courseAdd' as courseAdd %}
+                {% url 'adminViewAttendance' pk=pk as courseEdit %}
+                <li class="{% if request.path == courseAdd or request.path == courseEdit %} active {% endif %}">
+                    <a href="{% url 'courseAdd' %}"><i class="fa fa-users"></i> <span>Course</span></a>
+                </li>
+
+                {% url 'adminViewAttendance' pk=pk as adminViewAttendance %}
+                <li class="{% if request.path == adminViewAttendance %} active {% endif %}">
+                    <a href="{% url 'adminViewAttendance' %}"><i class="fa fa-users"></i> <span>View Attendance</span></a>
+                </li>
+
+                {% url 'studentManage' as studentManage %}
+                {% url 'studentAdd' as studentAdd %}
+                {% url 'studentEdit' pk=pk as studentEdit %}
+                <li class="submenu">
+                    <a href="#"><i class="fa fa-user"></i> <span> Students </span> <span class="menu-arrow"></span></a>
+                    <ul  style="display: {% if request.path == studentAdd or request.path == studentEdit or request.path == studentManage %}  block; {% else %} none; {% endif %}">
+                        <li class="{% if request.path == studentAdd or request.path == studentEdit %} active {% endif %}">
+                            <a href="{% url 'studentAdd' %}">Add student </a>
+                        </li>
+                        <li class="{% if request.path == studentManage %} active {% endif %}">
+                            <a href="{% url 'studentManage' %}">Manage student </a>
+                        </li>
+                        <li><a href="leaves.html">Leaves</a></li>
+                        <li><a href="holidays.html">Holidays</a></li>
+                        <li><a href="attendance.html">Attendance</a></li>
+                    </ul>
+                </li>
+                <li class="submenu">
+                    <a href="#"><i class="fa fa-user"></i> <span> Employees </span> <span class="menu-arrow"></span></a>
+                    <ul style="display: none;">
+                        <li><a href="employees.html">Employees List</a></li>
+                        <li><a href="leaves.html">Leaves</a></li>
+                        <li><a href="holidays.html">Holidays</a></li>
+                        <li><a href="attendance.html">Attendance</a></li>
+                    </ul>
+                </li>
+                <li class="submenu">
+                    <a href="#"><i class="fa fa-money"></i> <span> Accounts </span> <span class="menu-arrow"></span></a>
+                    <ul style="display: none;">
+                        <li><a href="invoices.html">Invoices</a></li>
+                        <li><a href="payments.html">Payments</a></li>
+                        <li><a href="expenses.html">Expenses</a></li>
+                        <li><a href="taxes.html">Taxes</a></li>
+                        <li><a href="provident-fund.html">Provident Fund</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="activities.html"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+                </li>
+                <li class="submenu">
+                    <a href="#"><i class="fa fa-flag-o"></i> <span> Reports </span> <span class="menu-arrow"></span></a>
+                    <ul style="display: none;">
+                        <li><a href="expense-reports.html"> Expense Report </a></li>
+                        <li><a href="invoice-reports.html"> Invoice Report </a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="settings.html"><i class="fa fa-cog"></i> <span>Settings</span></a>
+                </li>
+               
+                <li>
+                    <a href="calendar.html"><i class="fa fa-calendar"></i> <span>Calendar</span></a>
+                </li>
+                <li class="menu-title">Extras</li>
+                <li class="submenu">
+                    <a href="#"><i class="fa fa-columns"></i> <span>Pages</span> <span class="menu-arrow"></span></a>
+                    <ul style="display: none;">
+                        <li><a href="login.html"> Login </a></li>
+                        <li><a href="register.html"> Register </a></li>
+                        <li><a href="forgot-password.html"> Forgot Password </a></li>
+                        <li><a href="change-password2.html"> Change Password </a></li>
+                        <li><a href="lock-screen.html"> Lock Screen </a></li>
+                        <li><a href="profile.html"> Profile </a></li>
+                        <li><a href="gallery.html"> Gallery </a></li>
+                        <li><a href="error-404.html">404 Error </a></li>
+                        <li><a href="error-500.html">500 Error </a></li>
+                        <li><a href="blank-page.html"> Blank Page </a></li>
+                    </ul>
+                </li>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

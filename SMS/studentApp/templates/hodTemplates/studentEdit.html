@@ -1,0 +1,101 @@
+{% extends 'common/base.html' %}
+{% block title %}
+  Update | Students
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <form action="{% url 'studentEdit' %}" method="post">
+            {% csrf_token %}
+            <div class="card-box">
+                <div class="col-md-6">
+                    <h4 class="card-title">Students UPdate Page</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>First name:</label>
+                            <input name="firstName" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Last name:</label>
+                            <input name="lastName" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input name="email" type="email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Username:</label>
+                            <input name="username" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input name="password" type="password" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Courses:</label>
+                            <select name="courseId" class="form-control">
+                            {% for cou in courseObj %}
+                                <option value="{{ cou.id }}">{{ cou.courseName }}</option>
+                            {% endfor%}
+                            </select>                              
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Gender:</label>
+                            <input name="gender" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Session Starts Time:</label>
+                            <input name="sessionStart" type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Session End Time:</label>
+                            <input name="sessionEnd" type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Address line:</label>
+                            <input name="address" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-left">
+                            <button type="submit" class="btn btn-primary">Update</button>
+                        </div>
+                    </div>
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

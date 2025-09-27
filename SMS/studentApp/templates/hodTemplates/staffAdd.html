@@ -1,0 +1,172 @@
+{% extends 'common/base.html' %}
+{% block title %}
+
+{% if staffModel %} Upadat {% else %} ADD {% endif %} | Staffer 
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <form action="{% if staffModel %} {% url 'staffEdit' staffModel.id %} {% else %} {% url 'staffAdd' %}{% endif %}" method="post">
+            {% csrf_token %}
+            <div class="card-box">
+                <div class="col-md-6">
+                    <h4 class="card-title">{% if staffModel %} Upadat {% else %} ADD {% endif %} | Staffer Page {{ staffModel.first_name }} {{ staffModel.id}}</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>First name:</label>
+                            <input value="{{ staffModel.first_name }}" name="firstName" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Last name:</label>
+                            <input value="{{ staffModel.last_name }}" name="lastName" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input id="email" value="{{ staffModel.email }}" name="email" type="email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Username:</label>
+                            <input id="username" value="{{ staffModel.username }}" autocomplete="off" name="username" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input value="" name="password" type="password" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Address line:</label>
+                            <input value="{{ staffModel.staffs.address }}" name="address" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-left">
+                            <button type="submit" class="btn btn-primary">{% if staffModel %} Upadat {% else %} ADD {% endif %} Staff</button>
+                        </div>
+                    </div>
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Staffer Add Page</h4>
+            </div>
+            <div class="d-flex justify-content-end align-items-center pb-1">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>email</th>
+                        <th>Date Join</th>
+                        <th>Address</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staffObj %}
+                    <tr>
+                        <td>{{ staff.admin.id }}</td>
+                        <td>{{ staff.admin.first_name }} {{ staff.admin.last_name }}</td>
+                        <td>{{ staff.admin.username }}</td>
+                        <td>{{ staff.admin.email }}</td>
+                        <td>{{ staff.admin.date_joined }}</td>
+                        <td>{{ staff.address }}</td>
+                        <td>{{ staff.createdAt }}</td>
+                        <td>
+                            <a class="btn sm btn-success" href="{% url 'staffEdit' staff.admin.id %}">Edit</a>
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block customJs %}
+<script>
+$(document).ready(function(){
+    $('#email').keyup(function(){
+        var email = $(this).val();
+        
+        $.ajax({
+            url: '{% url "checkStaffEmail" %}',
+            type: 'POST',
+            data: {email:email}
+        })
+        .done(function(response){
+            console.log(response)
+            if(response=='True'){
+                $('.emailError').remove();
+                $('<b><span class="alert emailError" style="color:red;">Email is Not Available </span></b>').insertAfter('#email');
+            }
+            else{
+                $('.emailError').remove();
+                $('<b><span class="alert emailError" style="color:green;">Email is Available </span></b>').insertAfter('#email');
+            }
+        })
+        .fail(function(response){
+            $('.emailError').remove();
+            $('<b><span class="alert  emailError"style="color:green;">Email is Not Available </span></b>').insertAfter('#email');
+        })
+    });
+    $('#username').keyup(function(){
+        var username = $(this).val();
+        
+        $.ajax({
+            url: '{% url "checkStaffUsername" %}',
+            type: 'POST',
+            data: {username:username}
+        })
+        .done(function(response){
+            console.log(response)
+            if(response=='True'){
+                $('.usernameError').remove();
+                $('<b><span class="alert usernameError" style="color:red;">username is Not Available </span></b>').insertAfter('#username');
+            }
+            else{
+                $('.usernameError').remove();
+                $('<b><span class="alert usernameError" style="color:green;">username is Available </span></b>').insertAfter('#username');
+            }
+        })
+        .fail(function(response){
+            $('.usernameError').remove();
+            $('<b><span class="alert  usernameError"style="color:green;">username is Not Available </span></b>').insertAfter('#username');
+        })
+    })
+});
+</script>
+
+{% endblock%}

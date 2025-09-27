@@ -1,0 +1,105 @@
+{% extends 'studentTemplates/base.html' %}
+{% block title %}
+Student | Attendance
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Attendance View Page</h4>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Subject:</label>
+                        <select name="subjectId" id="subjectId" class="form-control">
+                            {% for sub in subjectList %}
+                                <option value="{{ sub.id }}">{{ sub.subjectName}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Start Date:</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>End Date:</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-left">
+                        <button type="submit" id="attendanceViewBtn" class="btn btn-primary">View</button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div id="reportBlock" class="col-md-12" style="display: none;">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Attendance View</h4>
+            </div>
+            <div id="data" class="row"></div>
+            
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+
+{% block customJs %}
+<script>
+    $(document).ready(function(){
+        $('#attendanceViewBtn').click(function(){
+            var subjectId = $('#subjectId').val();
+            var startDate = $('#startDate').val();
+            var endDate = $('#endDate').val();
+            if(subjectId){
+                $.ajax({
+                    url: '{% url "studentAttendaceView" %}',
+                    data: {subjectId:subjectId,startDate:startDate,endDate:endDate},
+                    type: 'POST',
+                })
+                .done(function(response){
+                    var data = JSON.parse(response);
+                    $('#reportBlock').show();
+                    divData = "";
+                    console.log('first',data)
+                    for(key in data){
+                        if(data[key]['status']==true){
+                            console.log(data)
+                            divData +='<div class="col-md-3 col-sm-6 col-lg-4 card-box text-center" id="statusTrue"'
+                            divData +='style="background: green;border-radius: 20px;padding:15px;border:10px solid white;box-shadow:1px 1px 1px gry;color:#fff">'
+                            
+                            divData +='<b>Date: '+ data[key]['date']+'</b><br> <b>[Present]</b></div>'
+                        }
+                        else{
+                            divData +='<div class="col-md-6 col-sm-4 col-lg-2 card-box text-center" id="statusFalse">'
+                            divData +='style="background: red;border-radius: 20px;padding:15px;border:10px solid white;box-shadow:1px 1px 1px gry;color:#fff">'
+                            divData +='<b>Date: '+ data[key]['date']+' </b><br><b>[Absent]</b></div>'
+                        }
+                       
+                    }
+                    $('#data').html(divData);
+                })
+                .fail(function(response){
+                    console.log(response)
+                })
+            }
+        })
+        
+    })
+</script>
+
+{% endblock %}

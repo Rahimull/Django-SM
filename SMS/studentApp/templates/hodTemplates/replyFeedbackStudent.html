@@ -1,0 +1,124 @@
+{% extends 'common/base.html' %}
+{% block title %}
+  Student | Feedback
+{% endblock %}
+{% block content %}
+<div class="col-md-12">
+    <div class="card-box">
+        <div class="col-md-6">
+            <h4 class="card-title">Reply Student Feedback Page</h4>
+        </div>
+        <div class="d-flex justify-content-end align-items-center pb-1">
+            <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Student Session</th>
+                    <th>Messages</th>
+                    <th>Sended On</th>
+                    <th>Reply</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feed in feedbackList %}
+                <tr>
+                    <td>{{ feed.id }}</td>
+                    <td>{{ feed.studentId.admin.id }}</td>
+                    <td>{{ feed.studentId.admin.first_name }} {{ feed.studentId.admin.last_name }}</td>
+                    <td>{{ feed.studentId.sessionId.sessionYearStart }} {{ feed.studentId.sessionId.sessionYearEnd }}</td>
+                    <td>{{ feed.feedback }}</td>
+                    <td>{{ feed.createdAt }}</td>
+                    <td>
+                        {% if feed.feedbackReply == "" %}
+                        <button type="button" class="btn btn-success replyModelOpen" data-toggle="modal" data-target="#replyModel">
+                            Reply
+                          </button>
+                        {% else %} {{ feed.feedbackReply }} 
+                        {% endif %}
+                    </td>
+                        
+                    
+                </tr>
+                {% endfor %}
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+  
+
+
+
+
+
+    <!-- The Modal -->
+    <div class="modal fade" id="replyModel">
+      <div class="modal-dialog">
+        <div class="modal-content">
+        
+          <!-- Modal Header -->
+          <div class="modal-header">
+            <h4 class="modal-title">Reply</h4>
+            <button type="button" class="close" data-dismiss="modal">&times;</button>
+          </div>
+          
+          <!-- Modal body -->
+          <div class="modal-body">
+            <p>Reply To : <span id="replyName"></span></p>
+            <input type="hidden" id="replyId" name="replyId">
+            <textarea id="replyMsg" rows="5" class="form-control"></textarea>
+            <button id="relpyBtn" class="btn btn-info">Reply</button>
+          </div>
+          
+          <!-- Modal footer -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+  </div>
+{% endblock %}
+
+{% block customJs %}
+<script>
+$(document).ready(function(){
+  $('.replyModelOpen').click(function(){
+    var id = $(this).parents('tr').children('td:eq(0)').text();
+    var name = $(this).parents('tr').children('td:eq(2)').text();
+    console.log(id,name,'tr')
+    $('#replyId').val(id);
+    $('#replyName').text(name);
+  });
+
+  $('#relpyBtn').click(function(){
+    $(this).attr('disabled','disabled')
+    $(this).text('Sending Reply...')
+    var id = $('#replyId').val()
+    var replyMsg = $('#replyMsg').val()
+    console.log(id,replyMsg)
+
+    $.ajax({
+      url: '{% url "replyFeedbackStudent" %}',
+      type: "POST",
+      data: {id:id,replyMsg:replyMsg}
+    })
+    .done(function(response){
+      if(response=='True'){location.reload()}
+    })
+    .fail(function(response){
+      alert(response)
+    })
+  })
+  
+})
+
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'common/base.html' %}
+{% block title %}
+{% if subjectEdit %} Upadate
+{% else %}  ADD 
+{% endif %}
+| Subject
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <form action="{% if subjectEdit %}{% url 'subjectEdit' subjectEdit.id %} {% else %} {% url 'subjectAdd' %} {% endif %}" method="post">
+            {% csrf_token %}
+            <div class="card-box">
+                <div class="col-md-6">
+                    <h4 class="card-title">Staffer {% if subjectEdit %} Upadate {% else %}  ADD {% endif %} Page</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Subject Name</label>
+                            <input value="{{ subjectEdit.subjectName}}" name="subject" type="text" class="form-control" placeholder="Enter Course Name">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group" >
+                            <label>Course</label>
+                            <select name="courseId" class="form-control">
+                                {% for cou in courseObj %}
+                                <option value="{{ cou.id }}" {% if subjectEdit.courseId.id == cou.id %} selected {% endif %}> {{ cou.courseName }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Staff</label>
+                            <select name="staffId" class="form-control">
+                                {% for sta in staffObj %}
+                                <option value="{{ sta.id }}" {% if subjectEdit.staffId.id == sta.id %} selected {% endif %}> {{ sta.first_name }} {{ sta.last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-left">
+                            <button type="submit" class="btn btn-primary">{% if subjectEdit %} Update {% else %}ADD {% endif %}</button>
+                        </div>
+                    </div>
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                </div>
+            
+        </form>
+    </div>
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Subject Details Page</h4>
+            </div>
+            <div class="d-flex justify-content-end align-items-center pb-1">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Create At</th>
+                        <th>Course Name</th>
+                        <th>Staffer Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subjectObj %}
+                    <tr>
+                        <td>{{ sub.id }}</td>
+                        <td>{{ sub.subjectName }}</td>
+                        <td>{{ sub.createdAt }} </td>
+                        <td>{{ sub.courseId.courseName }}</td>
+                        <td>{{ sub.staffId.first_name }} {{ sub.staffId.last_name }} </td>
+                        <td>
+                            <a class="btn sm btn-success" href="{% url 'subjectEdit' sub.id %}">Edit</a>
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

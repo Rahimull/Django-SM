@@ -1,0 +1,193 @@
+{% extends 'staffTemplates/base.html' %}
+{% block title %}
+Tack | Attendance
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Tack Attendance Page</h4>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group" >
+                        <label>Course</label>
+                        <select name="subjectId" id="subjectId" class="form-control">
+                            {% for sub in subjectObj %}
+                            <option value="{{ sub.id }}"> {{ sub.subjectName }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+               
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Session Year</label>
+                        <select name="sessionId" id="sessionId" class="form-control">
+                            {% for ses in sessionObj %}
+                            <option value="{{ ses.id }}" > {{ ses.sessionYearStart}} {{ ses.sessionYearEnd }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-left">
+                        <button id="attedanceDateFetch" type="submit" class="btn btn-primary">Fetch Attendance Dates</button>
+                    </div>
+                </div>
+            </div><br>
+            <div class="row" id="attendanceBlock" style="display:none;">
+                <div class="col-md-6">
+                    <div class="form-group" >
+                        <label>Attendance Dates</label>
+                        <select name="attendanceDate" id="attendanceDate" class="form-control">
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="errorAttendanceblock" style="display: none;">
+                <div class="col-md-6" >
+                    <div class="form-group" >
+                       <div  class="alert alert-danger" id="errorAttendance"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="fetchStudentBlock" style="display: none;">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <button type="button" class="btn btn-primary" id="fetchStudentBtn">Fetch Student Data</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="fetchStudentData" style="display: none;">
+               
+            </div>
+            <div class="row" id="saveAttendanceBlock" style="display: none;">
+                <div class="col-md-6">
+                    <div class="form-group" >
+                        <button type="button" class="btn btn-success" id="saveAttendanceData">Save Attendance Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+
+{% block customJs %}
+<script>
+    $(document).ready(function(){
+        $('#attedanceDateFetch').click(function(){
+            console.log("fetching attendance Dates")
+            var subjectId = $('#subjectId').val();
+            var sessionId = $('#sessionId').val();
+            
+            $.ajax({
+                type: 'POST',
+                url: '{% url "getAttendanceDate" %}',
+                data: {subjectId:subjectId,sessionId:sessionId}
+            })
+            .done(function(response){
+                var jsonData = JSON.parse(response)
+                console.log(jsonData)
+                if(jsonData.length>0)
+                {
+                    htmlData = '';
+                    for(key in jsonData){
+                        htmlData += '<option value='+ jsonData[key]['id']+'>'+ jsonData[key]['attendanceDate']+'</option>';
+                    }
+                    $('#errorAttendance').html("");
+                    $('#errorAttendanceblock').hide();
+                    $('#attendanceBlock').show();
+                    $('#fetchStudentBlock').show();
+                    $('#attendanceDate').html(htmlData);
+                }
+                else
+                {
+                    console.log("else seciotn")
+                    $('#errorAttendance').html("No Attendance Data Found");
+                    $('#errorAttendanceblock').show();
+                    $('#attendanceBlock').hide();
+                    $('#fetchStudentBlock').hide(); 
+                    $('#attendanceDate').html("");
+
+                }
+            })
+            .fail(function(response){
+                alert("Error in Fetching Attendance")
+                $('#errorAttendance').html("");
+                $('#attendanceBlock').hide();
+                $('#fetchStudentBlock').hide();
+            })
+        });
+        $('#fetchStudentBtn').click(function(){
+            $('#fetchStudentData').show();
+            $('#saveAttendanceBlock').show();
+            
+            var attendanceDate = $('#attendanceDate').val();
+            $.ajax({
+                url: '{% url "getAttendanceStudent" %}',
+                type: 'POST',
+                data: {'attendanceDate':attendanceDate}
+            })
+            .done(function(response){
+                var jsonData = JSON.parse(response)
+                var htmlData = '<div class="col-md-12"> <label >Student Attendance:</label></div><br>';
+                for(key in jsonData)
+                {
+                    htmlData +='<div class="col-md-3 col-lg-3 col-sm-4"><div class="form-group">'
+                    htmlData +='<input type="checkbox" name="studentData[]" value="'+ jsonData[key]['id']+'" id=""';
+                    if(jsonData[key]['status']){ htmlData +='checked';}
+                    else{htmlData+=''}
+                    htmlData +='><label class="pl-2">'+ jsonData[key]['name']+'</label>';
+                    if(jsonData[key]['status']){ htmlData +='<b> [Present]</b>';}
+                    else{htmlData+='<b> [Absent]</b>'}
+                    htmlData +='</div></div>'; 
+                }
+                $('#fetchStudentData').html(htmlData);
+            })
+            .fail(function(response){
+                alert("Student Fetching Error!!!")
+            })
+        });
+
+        $('#saveAttendanceData').click(function(){
+            $(this).attr('disabled','disabled')
+                $(this).text('Saving Attendance Data...')
+                var data = $('input[name="studentData[]"]').map(function(){
+                    if ($(this).is(":checked")){return {'id':$(this).val(), 'status':1};}
+                    else{return {'id':$(this).val(), 'status':0};}
+                }).get()
+
+                var attendanceDate=$('#attendanceDate').val()
+                studentData = JSON.stringify(data)
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url "saveUpdateAttendanceData" %}',
+                    data: {studentId:studentData,attendanceDate},
+
+                })
+                .done(function(response){
+                    if(response == 'OK'){alert('Attendance Save')}
+                    else{alert('Error in Saving Data')}
+                    location.reload()
+                })
+                .fail(function(response){
+                    console.log(response)
+                    alert('Error to Fetching Student')
+                })
+            })
+            
+
+
+        
+    })
+</script>
+{% endblock %}
+
+

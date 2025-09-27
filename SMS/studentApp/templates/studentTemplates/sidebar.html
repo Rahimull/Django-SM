@@ -1,0 +1,28 @@
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            <ul>
+                <li class="menu-title">Main</li>
+                {% url 'studentHome' as studentHome %}
+                <li  class="{% if request.path == studentHome %} active {% endif %}">
+                    <a href="{% url 'studentHome' %}"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+                </li>
+                {% url 'studentAttendaceView' as studentAttendaceView %}
+                <li  class="{% if request.path == studentAttendaceView %} active {% endif %}">
+                    <a href="{% url 'studentAttendaceView' %}"><i class="fa fa-dashboard"></i> <span>Attendance View</span></a>
+                </li>
+
+                {% url 'studentLeave' as studentLeave %}
+                <li  class="{% if request.path == studentLeave %} active {% endif %}">
+                    <a href="{% url 'studentLeave' %}"><i class="fa fa-users"></i> <span>Student Leave</span></a>
+                </li>
+                {% url 'studentFeedback' as studentFeedback %}
+                <li  class="{% if request.path == studentFeedback %} active {% endif %}">
+                    <a href="{% url 'studentFeedback' %}"><i class="fa fa-users"></i> <span>Student Feedback</span></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+

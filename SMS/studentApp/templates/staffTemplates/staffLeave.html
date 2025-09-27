@@ -1,0 +1,91 @@
+{% extends 'staffTemplates/base.html' %}
+{% block title %}
+Leave Staff
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <form action="{% url 'staffLeave' %}" method="post">
+            {% csrf_token %}
+            <div class="card-box">
+                <div class="col-md-6">
+                    <h4 class="card-title">Applay Leave Page</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Leave Date:</label>
+                            <input value="" name="leaveDate" type="date" class="form-control" placeholder="Enter Leave Date">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Leave Resan:</label>
+                            <textarea name="leaveMsg" id="" rows="5" class="form-control"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-left">
+                            <button type="submit" class="btn btn-primary">Applay</button>
+                        </div>
+                    </div>
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                </div>
+            
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Staff Leave List</h4>
+            </div>
+            <div class="d-flex justify-content-end align-items-center pb-1">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Leave Date</th>
+                        <th>Leave Resan</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sta in leaveList %}
+                    <tr>
+                        <td>{{ sta.id }}</td>
+                        <td>{{ sta.leaveDate }}</td>
+                        <td>{{ sta.leaveMessage }}</td>
+                        <td>
+                            {% if sta.leaveStatus == 0 %} <span class="btn btn-info">Pindding</span>
+                            {% elif sta.leaveStatus == 1 %} <span class="btn btn-success">Approved</span>
+                            {% else %} <span class="btn btn-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                       
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

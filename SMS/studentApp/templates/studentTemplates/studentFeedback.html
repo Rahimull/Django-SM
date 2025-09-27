@@ -1,0 +1,77 @@
+{% extends 'studentTemplates/base.html' %}
+{% block title %}
+Student | Feedback
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <form action="{% url 'studentFeedback' %}" method="post">
+            {% csrf_token %}
+            <div class="card-box">
+                <div class="col-md-6">
+                    <h4 class="card-title">Student Feedback Page</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Feedback Message:</label>
+                            <textarea name="msg" id="" rows="5" class="form-control"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-left">
+                            <button type="submit" class="btn btn-primary">Applay Feedback</button>
+                        </div>
+                    </div>
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                </div>
+            
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card-box">
+            <div class="col-md-6">
+                <h4 class="card-title">Student Feedback List</h4>
+            </div>
+            <div class="d-flex justify-content-end align-items-center pb-1">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Feedback</th>
+                        <th>Replay Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sta in feedbackList %}
+                    <tr>
+                        <td>{{ sta.id }}</td>
+                        <td>{{ sta.feedback }}</td>
+                        <td>{{ sta.feedbackReply }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'common/base.html' %}
+{% block title %}
+  Student | Leave
+{% endblock %}
+{% block content %}
+<div class="col-md-12">
+    <div class="card-box">
+        <div class="col-md-6">
+            <h4 class="card-title">Student Leave View</h4>
+        </div>
+        <div class="d-flex justify-content-end align-items-center pb-1">
+            <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." style="width: 400px;">
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Leave Date</th>
+                    <th>Messages</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in studentLeaveObj %}
+                <tr>
+                    <td>{{ leave.id }}</td>
+                    <td>{{ leave.studentId.admin.id }}</td>
+                    <td>{{ leave.studentId.admin.first_name }} {{ leave.studentId.admin.last_name }}</td>
+                    <td>{{ leave.leaveDate }}</td>
+                    <td>{{ leave.leaveMessage }}</td>
+                    <td>{{ leave.createdAt }}</td>
+                    <td>
+                        {% if leave.leaveStatus == 0 %}
+                        <a class="btn btn-success" href="{% url 'studentLeaveApprove' leaveId=leave.id %}">Approve</a>
+                        <a class="btn btn-danger" href="{% url 'studentLeaveDespprove' leaveId=leave.id %}">Despprove</a>
+                        {% elif leave.leaveStatus == 1 %}
+                        <button class="btn btn-warning" disabled="disabled" data-togle="modal" data-target="#replyId">Approve</button>  
+                        {% else %}
+                        <button class="btn btn-danger" disabled="disabled" data-togle="modal" data-target="#replyId">Despprove</button>  
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
